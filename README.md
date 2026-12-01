@@ -23,24 +23,24 @@ Requires macOS 13 Ventura or later.
 
 ### Option 1: Download (easiest)
 
-1. Download `ClockGuard-x.y.zip` from the [latest release](../../releases/latest).
-2. Unzip it and drag **ClockGuard.app** into **Applications**.
+1. Download **`ClockGuard-x.y.z.dmg`** from the [latest release](../../releases/latest), under **Assets**. Ignore "Source code"; GitHub adds it to every release.
+2. Open the DMG and drag **ClockGuard** onto the **Applications** shortcut.
 3. **First launch:** the app isn't notarized by Apple, so right-click **ClockGuard.app** and choose **Open**, then click **Open** again. If macOS still blocks it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
 ClockGuard adds itself to your Login Items, so it runs every time you log in.
 
 #### Verify your download (optional)
 
-Every release is built by GitHub Actions straight from this repository's source code, and carries a signed [build attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations). To prove the zip you downloaded is exactly what GitHub built from this code:
+Every release is built by GitHub Actions straight from this repository's source code, and carries a signed [build attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations). To prove the DMG you downloaded is exactly what GitHub built from this code:
 
 ```bash
-gh attestation verify ClockGuard-x.y.zip --repo <your-username>/ClockGuard
+gh attestation verify ClockGuard-x.y.z.dmg --repo <your-username>/ClockGuard
 ```
 
 Or compare the checksum with the `.sha256` file attached to the release:
 
 ```bash
-shasum -a 256 ClockGuard-x.y.zip
+shasum -a 256 ClockGuard-x.y.z.dmg
 ```
 
 ### Option 2: Build from source
@@ -53,7 +53,7 @@ cd ClockGuard
 ./install.sh
 ```
 
-This builds the app, copies it to `~/Applications` and starts it. To only build the release zip, run `./build.sh 1.0`; the output goes into `build/`.
+This builds the app, copies it to `~/Applications` and starts it. To only build the release DMG, run `./build.sh 1.0.1`; the output goes into `build/`.
 
 ### Allow Accessibility (needed to block screen locking)
 

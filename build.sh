@@ -1,8 +1,9 @@
 #!/bin/zsh
-# Builds a universal (Apple Silicon + Intel) ClockGuard.app into ./build and zips it for GitHub Releases.
+# Builds a universal (Apple Silicon + Intel) ClockGuard.app into ./build and packages it as a
+# drag-to-Applications DMG for GitHub Releases: build/ClockGuard-<version>.dmg
 set -e
 cd "$(dirname "$0")"
-VERSION="${1:-1.0}"
+VERSION="${1:-1.0.1}"
 APP="build/ClockGuard.app"
 TMP="$(mktemp -d)"
 
@@ -35,6 +36,17 @@ PLIST
 # Stable requirement (by bundle id) so Accessibility permission survives rebuilds/updates.
 codesign --force --sign - -r='designated => identifier "dev.local.clockguard"' "$APP"
 
-ditto -c -k --keepParent "$APP" "build/ClockGuard-$VERSION.zip"
+# DMG: the app plus an "Applications" shortcut, so users drag one onto the other.
+DMG="build/ClockGuard-$VERSION.dmg"
+STAGE="$TMP/dmg"
+mkdir -p "$STAGE"
+ditto "$APP" "$STAGE/ClockGuard.app"
+ln -s /Applications "$STAGE/Applications"
+for try in 1 2 3; do   # hdiutil is occasionally "Resource busy" on CI runners
+  hdiutil create -volname "ClockGuard $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" -quiet && break
+  sleep 3
+done
+[ -f "$DMG" ] || { echo "DMG creation failed"; exit 1; }
+
 rm -rf "$TMP"
-echo "Built $APP ($(du -sh "$APP" | cut -f1)) and build/ClockGuard-$VERSION.zip ($(du -h "build/ClockGuard-$VERSION.zip" | cut -f1))"
+echo "Built $APP ($(du -sh "$APP" | cut -f1)) and $DMG ($(du -h "$DMG" | cut -f1))"

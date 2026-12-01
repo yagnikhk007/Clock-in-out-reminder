@@ -2,10 +2,10 @@
 
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-01
 
 ### Added
-- GitHub Actions release workflow: builds on GitHub, publishes a SHA-256 checksum and a signed build-provenance attestation.
+- GitHub Actions release workflow: builds on GitHub and publishes a drag-to-Applications DMG with a SHA-256 checksum and a signed build-provenance attestation.
 
 ### Fixed
 - Logout and shutdown weren't actually blocked: macOS doesn't let menu-bar-only apps cancel them. ClockGuard is now a regular app with a Dock icon. Clicking the Dock icon opens the ClockGuard menu.

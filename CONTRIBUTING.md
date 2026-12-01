@@ -12,7 +12,7 @@ cd ClockGuard
 ./install.sh        # build, install to ~/Applications, run
 ```
 
-- `./build.sh [version]` builds a universal `build/ClockGuard.app` and a `.zip` for releases.
+- `./build.sh [version]` builds a universal `build/ClockGuard.app` and a drag-to-Applications `.dmg` for releases.
 - `./uninstall.sh` removes the app.
 
 You need macOS 13 or later and the Xcode Command Line Tools (`xcode-select --install`). You don't need the Xcode app.
@@ -44,7 +44,7 @@ Use **Reset today** in the menu to start over while testing.
    git tag v1.0.1
    git push origin main v1.0.1
    ```
-3. The **Release** workflow (`.github/workflows/release.yml`) builds the app, attests it, and publishes a GitHub Release with the zip, its checksum, and the changelog notes.
+3. The **Release** workflow (`.github/workflows/release.yml`) builds the app, attests it, and publishes a GitHub Release with the DMG, its checksum, and the changelog notes.
 
 ## Reporting bugs and ideas
 

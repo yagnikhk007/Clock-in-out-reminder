@@ -1,6 +1,6 @@
 # Builds ClockGuard on GitHub's servers when you push a version tag (e.g. v1.0.1),
 # attaches a signed build-provenance attestation, and publishes a GitHub Release
-# with the zip and its SHA-256 checksum.
+# with the DMG and its SHA-256 checksum.
 #
 #   git tag v1.0.1 && git push origin v1.0.1
 
@@ -29,12 +29,12 @@ jobs:
 
       - name: Checksum
         working-directory: build
-        run: shasum -a 256 "ClockGuard-$VERSION.zip" | tee "ClockGuard-$VERSION.zip.sha256"
+        run: shasum -a 256 "ClockGuard-$VERSION.dmg" | tee "ClockGuard-$VERSION.dmg.sha256"
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: build/ClockGuard-${{ env.VERSION }}.zip
+          subject-path: build/ClockGuard-${{ env.VERSION }}.dmg
 
       - name: Publish release
         env:
@@ -43,10 +43,14 @@ jobs:
           NOTES=$(awk "/^## \\[$VERSION\\]/{f=1;next} /^## \\[/{f=0} f" CHANGELOG.md)
           [ -n "$NOTES" ] || NOTES="See CHANGELOG.md"
           gh release create "$GITHUB_REF_NAME" \
-            "build/ClockGuard-$VERSION.zip" \
-            "build/ClockGuard-$VERSION.zip.sha256" \
+            "build/ClockGuard-$VERSION.dmg" \
+            "build/ClockGuard-$VERSION.dmg.sha256" \
             --title "ClockGuard $VERSION" \
-            --notes "$NOTES
+            --notes "## ⬇️ Download: **ClockGuard-$VERSION.dmg** (below, under Assets)
+          Open the DMG, drag **ClockGuard** into **Applications**, then right-click → **Open** the first time.
+          _(Ignore \"Source code\": GitHub adds it to every release automatically.)_
+
+          $NOTES
 
           ---
-          **Verify this download:** \`gh attestation verify ClockGuard-$VERSION.zip --repo $GITHUB_REPOSITORY\`"
+          **Verify this download:** \`gh attestation verify ClockGuard-$VERSION.dmg --repo $GITHUB_REPOSITORY\`"

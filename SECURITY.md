@@ -42,7 +42,7 @@ ClockGuard asks for powerful permissions, so here is exactly what it does with t
 Release builds are **built by GitHub Actions** from the tagged source code, with a signed **build provenance attestation** and a SHA-256 checksum. Anyone can confirm a download matches the source:
 
 ```bash
-gh attestation verify ClockGuard-x.y.zip --repo <your-username>/ClockGuard
+gh attestation verify ClockGuard-x.y.z.dmg --repo <your-username>/ClockGuard
 ```
 
 The app itself is **ad-hoc signed, not notarized by Apple**. macOS will warn you the first time you open the app. If you'd rather not trust a prebuilt binary, build it yourself from source with `./install.sh`. The whole app is one Swift file you can read in a few minutes.
