@@ -6,8 +6,8 @@ It works with any attendance system. You don't connect anything; you just confir
 
 ## Features
 
-- **Clock-in reminder**: on your first login, unlock or wake of the day, a popup asks you to clock in. It comes back every 15 minutes until you tap **I have clocked in**.
-- **Clock-out reminder**: from 5 PM, a popup every 10 minutes until you tap **I have clocked out**.
+- **Clock-in reminder**: on your first login, unlock or wake of the day, a popup asks you to clock in. It comes back every 15 minutes (adjustable) until you tap **I have clocked in**.
+- **Clock-out reminder**: from 5 PM (adjustable), a popup every 10 minutes until you tap **I have clocked out**.
 - **Blocks logout, restart and shutdown** until you confirm you've clocked out.
 - **Blocks locking the screen** with **Ctrl+Cmd+Q** and with ** → Lock Screen**.
 - **Spoken warning** if you close the lid or the screen locks some other way after 5 PM.
@@ -53,7 +53,7 @@ cd ClockGuard
 ./install.sh
 ```
 
-This builds the app, copies it to `~/Applications` and starts it. To only build the release DMG, run `./build.sh 1.0.1`; the output goes into `build/`.
+This builds the app, copies it to `~/Applications` and starts it. To only build the release DMG, run `./build.sh 1.1.0`; the output goes into `build/`.
 
 ### Allow Accessibility (needed to block screen locking)
 
@@ -63,14 +63,7 @@ Turn on **ClockGuard** in **System Settings → Privacy & Security → Accessibi
 
 **From the menu bar:** choose **Set clock-in site or app (optional)…**. Enter a URL or choose an app, or leave it empty.
 
-**In code:** edit the top of [`ClockGuard.swift`](ClockGuard.swift), then run `./install.sh` again.
-
-```swift
-let workdays: Set<Int> = [2, 3, 4, 5, 6]   // 1=Sun 2=Mon … 7=Sat
-let clockOutStartHour = 17                  // reminders start at 5 PM
-let clockInRepeatMinutes = 15
-let clockOutRepeatMinutes = 10
-```
+**Schedule:** choose **Schedule & reminders…** in the menu bar to set your work days, when clock-out reminders start (12:00 PM–11:00 PM) and how often the clock-in and clock-out reminders repeat. Defaults are Mon–Fri, 5 PM, every 15 and 10 minutes.
 
 ## Uninstall
 

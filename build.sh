@@ -3,7 +3,7 @@
 # drag-to-Applications DMG for GitHub Releases: build/ClockGuard-<version>.dmg
 set -e
 cd "$(dirname "$0")"
-VERSION="${1:-1.0.1}"
+VERSION="${1:-1.1.0}"
 APP="build/ClockGuard.app"
 TMP="$(mktemp -d)"
 

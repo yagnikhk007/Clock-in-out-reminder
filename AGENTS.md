@@ -2,7 +2,7 @@
 
 This file is for any AI model or new contributor picking up ClockGuard. It covers what the project is, how it works, why it's built this way, what has been tested, and what's left to do. Read it fully before changing code; several design choices look odd but are **required by macOS** (see [Hard-won lessons](#hard-won-lessons-read-before-changing-anything)).
 
-_Last updated: 2026-12-01 · Version: 1.0.1 (bumped, not yet tagged or released; 1.0.0 is tagged)_
+_Last updated: 2026-12-01 · Version: 1.1.0 (bumped, not yet tagged or released; 1.0.0 is tagged)_
 
 ---
 
@@ -24,7 +24,7 @@ The original user's real problem: about 8 "Missed Punch-Out" entries in a month.
 |---|---|
 | `ClockGuard.swift` | **The whole app.** Settings constants at the top. |
 | `make_icon.swift` | Draws the app icon (clock + green check badge) into an `.iconset`. Run during the build. |
-| `build.sh [version]` | Builds a universal (arm64 + x86_64) `build/ClockGuard.app` writes `Info.plist`, ad-hoc signs it, and packages `build/ClockGuard-<version>.dmg` (the app plus an Applications shortcut, made with `hdiutil`, retried because CI runners can report "Resource busy"). Default version is `1.0.1`. |
+| `build.sh [version]` | Builds a universal (arm64 + x86_64) `build/ClockGuard.app` writes `Info.plist`, ad-hoc signs it, and packages `build/ClockGuard-<version>.dmg` (the app plus an Applications shortcut, made with `hdiutil`, retried because CI runners can report "Resource busy"). Default version is `1.1.0`. |
 | `install.sh` | Runs `build.sh`, copies the app to `~/Applications`, and launches it. |
 | `uninstall.sh` | Quits and removes the app and its preferences. |
 | `.github/workflows/release.yml` | On a `v*` tag: builds on `macos-15`, writes a SHA-256 file for the DMG, creates a build-provenance attestation, and publishes a GitHub Release using `gh`. |
@@ -37,7 +37,7 @@ The original user's real problem: about 8 "Missed Punch-Out" entries in a month.
 Plain AppKit, no storyboard or SwiftUI. `main` code at the bottom creates `NSApplication`, sets `AppDelegate`, and calls `setActivationPolicy(.regular)`.
 
 **Top-level globals and computed state**
-- Settings constants: `workdays` (1=Sun…7=Sat, default Mon–Fri), `clockOutStartHour` (17), `clockInRepeatMinutes` (15), `clockOutRepeatMinutes` (10).
+- Schedule settings, read from `UserDefaults` with `default*` fallbacks: `workdays` (1=Sun…7=Sat, default Mon–Fri), `clockOutStartHour` (17), `clockInRepeatMinutes` (15), `clockOutRepeatMinutes` (10). Changed in `openSchedule()` (menu: "Schedule & reminders…").
 - Day state: `clockedIn`, `clockedOut`, `skipped`, `isWorkday`, `afterClockOutHour`, `active` (= workday and not skipped).
 - Optional target: `targetIsApp`, `targetURLString`, `targetAppPath`, `hasTarget`, `targetName`, `openButton`, `whereText`, `openTarget()`.
 
@@ -63,6 +63,8 @@ Plain AppKit, no storyboard or SwiftUI. `main` code at the bottom creates `NSApp
 | `clockInTime`, `clockOutTime` | `"h:mm a"`, shown in the menu |
 | `targetType` | `"url"`, `"app"`, or missing (nothing set) |
 | `targetURL`, `targetApp` | URL string, or the app's file path |
+| `workdays` | `[Int]` of weekdays (1=Sun…7=Sat). Missing means Mon–Fri. |
+| `clockOutHour`, `clockInRepeat`, `clockOutRepeat` | Ints (hour 0–23, minutes). Missing means 17, 15, 10. |
 | `setupShown` | Bool. The first-run settings popup has been shown once. |
 
 Reset everything with `defaults delete dev.local.clockguard`.
@@ -81,7 +83,7 @@ Reset everything with `defaults delete dev.local.clockguard`.
 
 ```bash
 ./install.sh                 # build + install to ~/Applications + launch
-./build.sh 1.0.1             # release build only → build/
+./build.sh 1.1.0             # release build only → build/
 ./uninstall.sh
 ```
 
@@ -108,13 +110,13 @@ Reset everything with `defaults delete dev.local.clockguard`.
 ## 7. Next steps (open TODOs)
 
 1. Replace `<your-username>` placeholders in `README.md`, `SECURITY.md` and `CONTRIBUTING.md`.
-2. ~~Change `[Unreleased]` to `[1.0.1]` in `CHANGELOG.md`~~ (done). Commit, then tag `v1.0.1`.
+2. ~~Change `[Unreleased]` to `[1.0.1]` in `CHANGELOG.md`~~ (done). Commit, then tag `v1.1.0`.
 3. `git init`, make the first commit, create a **public** GitHub repo, and push. Attestation is free only for public repos.
 4. On GitHub, enable **Settings → Code security → Private vulnerability reporting**; `SECURITY.md` relies on it.
-5. Tag `v1.0.1` and push it, then confirm the Release workflow succeeds and `gh attestation verify` passes.
+5. Tag `v1.1.0` and push it, then confirm the Release workflow succeeds and `gh attestation verify` passes.
 6. Suggested repo description: *"Tiny macOS menu bar app that reminds you to clock in and blocks logout, shutdown and screen lock until you've clocked out."*
 
-**Ideas, not committed to:** a settings UI for workdays and hours (currently code constants); localised "Lock Screen" detection; Apple notarization (needs a $99/yr Apple Developer account); optional reading of attendance status from a website (the user considered this and declined for now).
+**Ideas, not committed to:** localised "Lock Screen" detection; Apple notarization (needs a $99/yr Apple Developer account); optional reading of attendance status from a website (the user considered this and declined for now).
 
 ## 8. Constraints and conventions
 

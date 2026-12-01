@@ -3,14 +3,18 @@ import Cocoa
 import ServiceManagement
 import UniformTypeIdentifiers
 
-// ───────── Settings (edit these, then run install.sh again) ─────────
-let workdays: Set<Int> = [2, 3, 4, 5, 6]   // 1=Sun 2=Mon … 7=Sat  (Mon–Fri)
-let clockOutStartHour = 17                  // clock-out reminders start at 5:00 PM
-let clockInRepeatMinutes = 15               // nag again if you dismiss clock-in
-let clockOutRepeatMinutes = 10              // nag again after 5 PM until clocked out
-// ─────────────────────────────────────────────────────────────────────
-
 let defaults = UserDefaults.standard
+
+// ── Schedule (changed from the menu: "Schedule & reminders…"; these are the defaults) ──
+let defaultWorkdays: Set<Int> = [2, 3, 4, 5, 6]   // 1=Sun 2=Mon … 7=Sat  (Mon–Fri)
+let defaultClockOutHour = 17                       // clock-out reminders start at 5:00 PM
+let defaultClockInRepeat = 15                      // nag again if you dismiss clock-in
+let defaultClockOutRepeat = 10                     // nag again after the hour until clocked out
+func savedInt(_ key: String, _ fallback: Int) -> Int { defaults.object(forKey: key) as? Int ?? fallback }
+var workdays: Set<Int> { (defaults.array(forKey: "workdays") as? [Int]).map(Set.init) ?? defaultWorkdays }
+var clockOutStartHour: Int { min(23, max(0, savedInt("clockOutHour", defaultClockOutHour))) }
+var clockInRepeatMinutes: Int { max(1, savedInt("clockInRepeat", defaultClockInRepeat)) }
+var clockOutRepeatMinutes: Int { max(1, savedInt("clockOutRepeat", defaultClockOutRepeat)) }
 func today() -> String {
     let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date())
 }
@@ -119,6 +123,70 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    // ── Settings: workdays, clock-out time, reminder intervals ──
+    @objc func openSchedule() {
+        alertShowing = true
+        defer { alertShowing = false; refreshMenu() }
+        NSApp.activate(ignoringOtherApps: true)
+
+        let order: [(String, Int)] = [("Mon", 2), ("Tue", 3), ("Wed", 4), ("Thu", 5), ("Fri", 6), ("Sat", 7), ("Sun", 1)]
+        let dayBoxes = order.map { name, wd -> NSButton in
+            let b = NSButton(checkboxWithTitle: name, target: nil, action: nil)
+            b.state = workdays.contains(wd) ? .on : .off
+            return b
+        }
+        let days = NSStackView(views: dayBoxes); days.orientation = .horizontal; days.spacing = 10
+
+        func popup(_ values: [Int], current: Int, title: (Int) -> String) -> NSPopUpButton {
+            let p = NSPopUpButton(frame: .zero, pullsDown: false)
+            let all = Array(Set(values + [current])).sorted()
+            all.forEach { p.addItem(withTitle: title($0)); p.lastItem?.tag = $0 }
+            p.selectItem(withTag: current)
+            return p
+        }
+        func hourTitle(_ h: Int) -> String {
+            var c = DateComponents(); c.hour = h; c.minute = 0
+            let f = DateFormatter(); f.dateFormat = "h:mm a"
+            return f.string(from: Calendar.current.date(from: c) ?? Date())
+        }
+        let hour = popup(Array(12...23), current: clockOutStartHour, title: hourTitle)
+        let inEvery = popup([5, 10, 15, 20, 30, 45, 60], current: clockInRepeatMinutes) { "\($0) min" }
+        let outEvery = popup([5, 10, 15, 20, 30, 45, 60], current: clockOutRepeatMinutes) { "\($0) min" }
+        func row(_ label: String, _ control: NSView) -> NSStackView {
+            let l = NSTextField(labelWithString: label)
+            l.widthAnchor.constraint(equalToConstant: 200).isActive = true
+            let r = NSStackView(views: [l, control]); r.orientation = .horizontal; r.spacing = 8; return r
+        }
+        let box = NSStackView(views: [NSTextField(labelWithString: "Work days"), days,
+                                      row("Clock-out reminders start at", hour),
+                                      row("Repeat clock-in reminder every", inEvery),
+                                      row("Repeat clock-out reminder every", outEvery)])
+        box.orientation = .vertical; box.alignment = .leading; box.spacing = 10
+        box.frame = NSRect(origin: .zero, size: box.fittingSize)
+
+        let a = NSAlert()
+        a.messageText = "Schedule & reminders"
+        a.informativeText = "ClockGuard only reminds and blocks on the days you pick."
+        a.accessoryView = box
+        a.addButton(withTitle: "Save")
+        a.addButton(withTitle: "Reset to defaults")
+        a.addButton(withTitle: "Cancel")
+        a.window.level = .floating
+
+        switch a.runModal() {
+        case .alertFirstButtonReturn:
+            let picked = zip(order, dayBoxes).filter { $0.1.state == .on }.map { $0.0.1 }
+            guard !picked.isEmpty else { return }   // at least one work day, otherwise keep the old schedule
+            defaults.set(picked.sorted(), forKey: "workdays")
+            defaults.set(hour.selectedTag(), forKey: "clockOutHour")
+            defaults.set(inEvery.selectedTag(), forKey: "clockInRepeat")
+            defaults.set(outEvery.selectedTag(), forKey: "clockOutRepeat")
+        case .alertSecondButtonReturn:
+            ["workdays", "clockOutHour", "clockInRepeat", "clockOutRepeat"].forEach { defaults.removeObject(forKey: $0) }
+        default: break
+        }
+    }
+
     // Clicking the Dock icon opens the same menu as the menu bar icon.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         statusItem.button?.performClick(nil)
@@ -135,6 +203,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func setupMainMenu() {
         let main = NSMenu(), appItem = NSMenuItem(), appMenu = NSMenu()
         appMenu.addItem(withTitle: "Change clock-in site or app…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        appMenu.addItem(withTitle: "Schedule & reminders…", action: #selector(openSchedule), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Hide ClockGuard", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(withTitle: "Quit ClockGuard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -377,6 +446,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         m.addItem(.separator())
         add("Clock in via: " + (hasTarget ? targetName : "not set"), nil)
         add(hasTarget ? "Change clock-in site or app…" : "Set clock-in site or app (optional)…", #selector(openSettings))
+        add("Schedule & reminders…", #selector(openSchedule))
         m.addItem(.separator())
         add("Quit ClockGuard", #selector(quitApp))
         statusItem.menu = m

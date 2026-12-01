@@ -3,3 +3,10 @@
 *.iconset/
 *.icns
 build/
+
+# Signing secrets: never commit
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+AuthKey_*

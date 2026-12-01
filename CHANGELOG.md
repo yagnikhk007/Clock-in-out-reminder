@@ -2,6 +2,11 @@
 
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-01
+
+### Added
+- **Schedule & reminders…** settings (menu bar and app menu): choose work days, the clock-out start time and how often the clock-in and clock-out reminders repeat. No more editing the code. Saved settings carry over updates.
+
 ## [1.0.1] - 2026-12-01
 
 ### Added

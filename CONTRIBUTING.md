@@ -26,6 +26,7 @@ There are no automated tests, because most of the behaviour is macOS system even
 - [ ] Ctrl+Cmd+Q and  → Lock Screen are blocked (needs Accessibility)
 - [ ] The menu bar icon matches the state
 - [ ] Settings work with a website, an app, and nothing set
+- [ ] Schedule & reminders saves, resets to defaults, and changes when reminders appear
 
 Use **Reset today** in the menu to start over while testing.
 
@@ -41,8 +42,8 @@ Use **Reset today** in the menu to start over while testing.
 1. Move the **Unreleased** entries in `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD` heading.
 2. Commit, then tag and push:
    ```bash
-   git tag v1.0.1
-   git push origin main v1.0.1
+   git tag v1.1.0
+   git push origin main v1.1.0
    ```
 3. The **Release** workflow (`.github/workflows/release.yml`) builds the app, attests it, and publishes a GitHub Release with the DMG, its checksum, and the changelog notes.
 
